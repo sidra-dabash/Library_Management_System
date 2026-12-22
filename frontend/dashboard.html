@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library | Dashboard</title>
+
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/books.css">
+    <link rel="stylesheet" href="css/catalog.css">
+    <link rel="stylesheet" href="css/loans.css">
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            <h2>The Library</h2>
+            <p>Management System</p>
+        </div>
+
+        <nav class="navigation">
+
+            <button class="nav-button active" data-page="home">
+                Overview
+            </button>
+
+            <button class="nav-button" data-page="books">
+                Books
+            </button>
+
+            <button class="nav-button" data-page="users">
+                Users
+            </button>
+
+            <button class="nav-button" data-page="authors">
+                Authors
+            </button>
+
+            <button class="nav-button" data-page="categories">
+                Categories
+            </button>
+
+            <button class="nav-button" data-page="loans">
+                Loans
+            </button>
+
+        </nav>
+
+        <button id="logout" class="logout">
+            Sign out
+        </button>
+
+    </aside>
+
+
+    <main class="workspace">
+
+        <header class="dashboard-header">
+
+            <h1 id="pageTitle">Overview</h1>
+
+            <div id="currentUser" class="user-profile"></div>
+
+        </header>
+
+
+        <section id="overview">
+
+            <div class="welcome-banner">
+
+                <h2 id="welcome">Welcome back.</h2>
+
+                <p>Library Management System</p>
+
+            </div>
+
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <p>Total Books</p>
+                    <h2 id="booksCount">—</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Authors</p>
+                    <h2 id="authorsCount">—</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Categories</p>
+                    <h2 id="categoriesCount">—</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p id="loansLabel">My Loans</p>
+                    <h2 id="loansCount">—</h2>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section class="records-panel">
+
+            <div class="records-header">
+
+                <h2 id="recordsTitle">Library Books</h2>
+
+                <button id="addUserBtn"
+                        class="primary-btn"
+                        hidden>
+
+                    + Add User
+
+                </button>
+
+            </div>
+
+
+            <!-- Books Toolbar -->
+
+            <div id="booksToolbar"
+                 class="books-toolbar"
+                 hidden>
+
+                <input type="search"
+                       id="bookSearch"
+                       class="book-search"
+                       aria-label="Search books"
+                       placeholder="Search books...">
+
+                <button id="addBookBtn"
+                        class="primary-btn"
+                        hidden>
+
+                    + Add Book
+
+                </button>
+
+            </div>
+
+
+            <!-- Authors and Categories Toolbar -->
+
+            <div id="catalogToolbar"
+                 class="catalog-toolbar"
+                 hidden>
+
+                <input type="search"
+                       id="catalogSearch"
+                       class="catalog-search"
+                       aria-label="Search records"
+                       placeholder="Search...">
+
+                <button id="addCatalogBtn"
+                        class="primary-btn"
+                        hidden>
+
+                    + Add
+
+                </button>
+
+            </div>
+
+
+            <!-- Loans Toolbar -->
+
+            <div id="loansToolbar"
+                 class="loans-toolbar"
+                 hidden>
+
+                <input type="search"
+                       id="loanSearch"
+                       class="loan-search"
+                       aria-label="Search loans"
+                       placeholder="Search loans...">
+
+                <button id="borrowBookBtn"
+                        class="primary-btn">
+
+                    + Borrow Book
+
+                </button>
+
+            </div>
+
+
+            <p id="pageMessage" role="status"></p>
+
+            <div id="content"></div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Add User Dialog -->
+
+    <dialog id="userDialog" class="user-dialog">
+
+        <h2>Add New User</h2>
+
+        <form id="addUserForm">
+
+            <label for="newFullName">Full name</label>
+
+            <input type="text"
+                   id="newFullName"
+                   placeholder="Enter full name"
+                   required>
+
+
+            <label for="newUsername">Username</label>
+
+            <input type="text"
+                   id="newUsername"
+                   placeholder="Enter username"
+                   required>
+
+
+            <label for="newEmail">Email address</label>
+
+            <input type="email"
+                   id="newEmail"
+                   placeholder="Enter email"
+                   required>
+
+
+            <label for="newPassword">Password</label>
+
+            <input type="password"
+                   id="newPassword"
+                   placeholder="Enter password"
+                   autocomplete="new-password"
+                   minlength="8"
+                   required>
+
+
+            <p id="userMessage" role="status"></p>
+
+            <div class="form-actions">
+
+                <button type="button"
+                        id="cancelUserBtn"
+                        class="secondary-btn">
+
+                    Cancel
+
+                </button>
+
+                <button type="submit" class="primary-btn">
+
+                    Save User
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+
+    <script src="js/users.js"></script>
+
+    <script src="js/books.js"></script>
+
+    <script src="js/authors.js"></script>
+
+    <script src="js/categories.js"></script>
+
+    <script src="js/loans.js"></script>
+
+    <script src="js/dashboard.js"></script>
+
+</body>
+</html>

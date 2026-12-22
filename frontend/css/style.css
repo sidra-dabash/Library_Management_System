@@ -1,0 +1,185 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f1eee7;
+    color: #193c33;
+}
+
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+}
+
+.login-layout {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    width: 1100px;
+    max-width: 100%;
+    min-height: 650px;
+    border-radius: 24px;
+    overflow: hidden;
+    background: #fffdf8;
+    box-shadow: 0 20px 60px #193c3320;
+}
+
+.library-cover {
+    background:
+        linear-gradient(0deg, #102b24e8, #102b2430),
+        url("../images/library.jpg");
+    background-color: #193c33;
+    background-size: cover;
+    background-position: center;
+    padding: 50px;
+    display: flex;
+    align-items: flex-end;
+}
+
+.brand {
+    color: #dfc28a;
+    letter-spacing: 5px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.cover-content h1 {
+    font-family: Georgia, serif;
+    font-size: 52px;
+    font-weight: normal;
+    line-height: 1.15;
+    color: #fffdf8;
+    margin-top: 20px;
+}
+
+.login-panel {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 50px;
+}
+
+.login-content {
+    width: 100%;
+    max-width: 360px;
+}
+
+.login-content h1 {
+    font-family: Georgia, serif;
+    font-size: 40px;
+    font-weight: normal;
+}
+
+.subtitle {
+    color: #79837c;
+    margin-top: 10px;
+    margin-bottom: 35px;
+    font-size: 15px;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 22px;
+    margin-bottom: 9px;
+}
+
+input {
+    width: 100%;
+    padding: 16px;
+    border: 1px solid #d9ded8;
+    border-radius: 9px;
+    background: white;
+    font-size: 14px;
+    outline: none;
+    transition: 0.2s;
+}
+
+input:focus {
+    border-color: #527f6a;
+    box-shadow: 0 0 0 3px #527f6a18;
+}
+
+button {
+    width: 100%;
+    padding: 16px;
+    margin-top: 30px;
+    border: none;
+    border-radius: 9px;
+    background: #193c33;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #315b4a;
+    transform: translateY(-2px);
+}
+
+#message {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 14px;
+}
+
+@media (max-width: 750px) {
+
+    .login-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .library-cover {
+        min-height: 260px;
+        padding: 30px;
+    }
+
+    .cover-content h1 {
+        font-size: 34px;
+    }
+
+    .login-panel {
+        padding: 40px 25px;
+    }
+
+}
+
+.auth-switch {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 14px;
+    color: #79837c;
+    line-height: 1.8;
+}
+
+.auth-switch a {
+    color: #193c33;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-switch a:hover {
+    text-decoration: underline;
+}
+
+#registerForm label {
+    margin-top: 12px;
+    margin-bottom: 6px;
+}
+
+#registerForm input {
+    padding: 12px;
+}
+
+#registerForm button {
+    margin-top: 20px;
+}

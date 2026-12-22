@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library | Sign In</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="login-page">
+
+    <main class="login-layout">
+
+        <section class="library-cover">
+
+            <div class="cover-content">
+
+                <span class="brand">THE LIBRARY</span>
+
+                <h1>Library<br>Management<br>System</h1>
+
+            </div>
+
+        </section>
+
+        <section class="login-panel">
+
+            <div class="login-content">
+
+                <h1>Welcome back.</h1>
+
+                <p class="subtitle">
+                    Sign in to your account.
+                </p>
+
+                <form id="loginForm">
+
+                    <label for="username">Username</label>
+
+                    <input type="text"
+                           id="username"
+                           placeholder="Enter your username"
+                           autocomplete="username"
+                           required>
+
+                    <label for="password">Password</label>
+
+                    <input type="password"
+                           id="password"
+                           placeholder="Enter your password"
+                           autocomplete="current-password"
+                           required>
+
+                    <button type="submit">
+                        Sign in
+                    </button>
+
+                </form>
+
+                <p class="auth-switch">
+                    Don't have an account?
+                    <a href="register.html"
+                       style="color: #0c822fb8; text-decoration: underline;">
+                        Create account
+                    </a>
+                </p>
+
+                <p id="message" role="status"></p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="js/script.js"></script>
+
+</body>
+</html>

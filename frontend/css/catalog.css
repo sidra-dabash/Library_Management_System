@@ -1,0 +1,95 @@
+.catalog-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.catalog-search {
+    width: 320px;
+    max-width: 100%;
+    padding: 12px 16px;
+    border: 1px solid #d9ded8;
+    border-radius: 8px;
+    background: #fffdf8;
+    color: #193c33;
+    font-size: 14px;
+    outline: none;
+}
+
+.catalog-search:focus {
+    border-color: #527f6a;
+    box-shadow: 0 0 0 3px #527f6a18;
+}
+
+.catalog-dialog {
+    width: 520px;
+    max-width: 92%;
+}
+
+.catalog-dialog textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 13px;
+    border: 1px solid #d9ded8;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+    outline: none;
+}
+
+.catalog-dialog textarea:focus {
+    border-color: #527f6a;
+    box-shadow: 0 0 0 3px #527f6a18;
+}
+
+.catalog-name {
+    font-weight: 600;
+    color: #193c33;
+}
+
+.catalog-description {
+    max-width: 450px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+}
+
+.catalog-delete-text {
+    color: #6d7d73;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.catalog-danger {
+    background: #b83232;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.catalog-danger:hover {
+    background: #962626;
+}
+
+.catalog-danger:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+
+    .catalog-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .catalog-search {
+        width: 100%;
+    }
+
+}
