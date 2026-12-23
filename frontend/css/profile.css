@@ -1,0 +1,132 @@
+.profile-wrapper {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.profile-banner {
+    background: #193c33;
+    border-radius: 16px;
+    padding: 35px;
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    color: white;
+    margin-bottom: 25px;
+}
+
+.profile-avatar {
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    background: #dfc28a;
+    color: #193c33;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, serif;
+    font-size: 32px;
+    flex-shrink: 0;
+}
+
+.profile-banner h2 {
+    font-family: Georgia, serif;
+    font-size: 28px;
+    font-weight: normal;
+    margin-bottom: 8px;
+}
+
+.profile-banner p {
+    color: #dfc28a;
+    font-size: 14px;
+}
+
+.profile-info {
+    background: #ffffff;
+    border: 1px solid #e5e1d8;
+    border-radius: 16px;
+    padding: 30px;
+}
+
+.profile-info h3 {
+    font-family: Georgia, serif;
+    font-size: 25px;
+    font-weight: normal;
+    margin-bottom: 20px;
+}
+
+.profile-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.profile-info label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 20px;
+    margin-bottom: 9px;
+}
+
+.profile-info input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #d9ded8;
+    border-radius: 9px;
+    background: #fffdf8;
+    font-size: 15px;
+    outline: none;
+}
+
+.profile-info input:focus {
+    border-color: #527f6a;
+    box-shadow: 0 0 0 3px #527f6a18;
+}
+
+.profile-message:not(:empty) {
+    padding: 12px;
+    margin-top: 20px;
+    background: #e5efe6;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.profile-message.error {
+    background: #f9e2e2;
+    color: #b83232;
+}
+
+.profile-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+@media (max-width: 650px) {
+
+    .profile-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .profile-banner {
+        padding: 20px;
+        gap: 15px;
+    }
+
+    .profile-avatar {
+        width: 60px;
+        height: 60px;
+        font-size: 23px;
+    }
+
+    .profile-banner h2 {
+        font-size: 23px;
+    }
+
+    .profile-info {
+        padding: 20px;
+    }
+
+}

@@ -1,14 +1,18 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Library | Dashboard</title>
 
     <link rel="stylesheet" href="css/dashboard.css">
     <link rel="stylesheet" href="css/books.css">
     <link rel="stylesheet" href="css/catalog.css">
     <link rel="stylesheet" href="css/loans.css">
+    <link rel="stylesheet" href="css/profile.css">
 </head>
 
 <body>
@@ -48,12 +52,7 @@
 
         </nav>
 
-        <button id="logout" class="logout">
-            Sign out
-        </button>
-
     </aside>
-
 
     <main class="workspace">
 
@@ -61,21 +60,53 @@
 
             <h1 id="pageTitle">Overview</h1>
 
-            <div id="currentUser" class="user-profile"></div>
+            <div class="account-container" id="accountContainer" hidden>
+
+                <button type="button"
+                        class="account-button"
+                        id="accountButton"
+                        aria-expanded="false"
+                        aria-controls="accountDropdown">
+
+                    <span id="accountAvatar" class="account-avatar"
+                          aria-hidden="true"></span>
+
+                    <span id="currentUser" class="account-info"></span>
+
+                    <span class="account-arrow" aria-hidden="true"></span>
+
+                </button>
+
+                <div class="account-dropdown" id="accountDropdown" hidden>
+
+                    <button type="button"
+                            id="myProfileBtn"
+                            class="account-option">
+
+                        My Profile
+
+                    </button>
+
+                    <button type="button"
+                            id="logout"
+                            class="account-option account-logout">
+
+                        Sign out
+
+                    </button>
+
+                </div>
+
+            </div>
 
         </header>
-
 
         <section id="overview">
 
             <div class="welcome-banner">
-
                 <h2 id="welcome">Welcome back.</h2>
-
                 <p>Library Management System</p>
-
             </div>
-
 
             <div class="stats-grid">
 
@@ -103,29 +134,19 @@
 
         </section>
 
-
         <section class="records-panel">
 
             <div class="records-header">
 
                 <h2 id="recordsTitle">Library Books</h2>
 
-                <button id="addUserBtn"
-                        class="primary-btn"
-                        hidden>
-
+                <button id="addUserBtn" class="primary-btn" hidden>
                     + Add User
-
                 </button>
 
             </div>
 
-
-            <!-- Books Toolbar -->
-
-            <div id="booksToolbar"
-                 class="books-toolbar"
-                 hidden>
+            <div id="booksToolbar" class="books-toolbar" hidden>
 
                 <input type="search"
                        id="bookSearch"
@@ -133,22 +154,13 @@
                        aria-label="Search books"
                        placeholder="Search books...">
 
-                <button id="addBookBtn"
-                        class="primary-btn"
-                        hidden>
-
+                <button id="addBookBtn" class="primary-btn" hidden>
                     + Add Book
-
                 </button>
 
             </div>
 
-
-            <!-- Authors and Categories Toolbar -->
-
-            <div id="catalogToolbar"
-                 class="catalog-toolbar"
-                 hidden>
+            <div id="catalogToolbar" class="catalog-toolbar" hidden>
 
                 <input type="search"
                        id="catalogSearch"
@@ -156,22 +168,13 @@
                        aria-label="Search records"
                        placeholder="Search...">
 
-                <button id="addCatalogBtn"
-                        class="primary-btn"
-                        hidden>
-
+                <button id="addCatalogBtn" class="primary-btn" hidden>
                     + Add
-
                 </button>
 
             </div>
 
-
-            <!-- Loans Toolbar -->
-
-            <div id="loansToolbar"
-                 class="loans-toolbar"
-                 hidden>
+            <div id="loansToolbar" class="loans-toolbar" hidden>
 
                 <input type="search"
                        id="loanSearch"
@@ -179,15 +182,11 @@
                        aria-label="Search loans"
                        placeholder="Search loans...">
 
-                <button id="borrowBookBtn"
-                        class="primary-btn">
-
+                <button id="borrowBookBtn" class="primary-btn">
                     + Borrow Book
-
                 </button>
 
             </div>
-
 
             <p id="pageMessage" role="status"></p>
 
@@ -196,9 +195,6 @@
         </section>
 
     </main>
-
-
-    <!-- Add User Dialog -->
 
     <dialog id="userDialog" class="user-dialog">
 
@@ -213,7 +209,6 @@
                    placeholder="Enter full name"
                    required>
 
-
             <label for="newUsername">Username</label>
 
             <input type="text"
@@ -221,14 +216,12 @@
                    placeholder="Enter username"
                    required>
 
-
             <label for="newEmail">Email address</label>
 
             <input type="email"
                    id="newEmail"
                    placeholder="Enter email"
                    required>
-
 
             <label for="newPassword">Password</label>
 
@@ -239,7 +232,6 @@
                    minlength="8"
                    required>
 
-
             <p id="userMessage" role="status"></p>
 
             <div class="form-actions">
@@ -247,15 +239,11 @@
                 <button type="button"
                         id="cancelUserBtn"
                         class="secondary-btn">
-
                     Cancel
-
                 </button>
 
                 <button type="submit" class="primary-btn">
-
                     Save User
-
                 </button>
 
             </div>
@@ -264,18 +252,14 @@
 
     </dialog>
 
-
     <script src="js/users.js"></script>
-
     <script src="js/books.js"></script>
-
     <script src="js/authors.js"></script>
-
     <script src="js/categories.js"></script>
-
     <script src="js/loans.js"></script>
-
+    <script src="js/profile.js"></script>
     <script src="js/dashboard.js"></script>
 
 </body>
+
 </html>

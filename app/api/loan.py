@@ -1,3 +1,4 @@
+
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -39,6 +40,22 @@ def require_active_user(
     return user
 
 
+# Check Member Role
+
+def require_member(
+    user: User = Depends(require_active_user)
+) -> User:
+
+    if user.role != "member":
+
+        raise HTTPException(
+            status_code=403,
+            detail="Only members can borrow books"
+        )
+
+    return user
+
+
 # Check Loan Owner or Admin
 
 def check_loan_owner(
@@ -66,13 +83,13 @@ def check_loan_owner(
     return loan
 
 
-# Create Loan
+# Create Loan - Member Only
 
 @router.post("/loans/", response_model=LoanOut)
 def create_loan_endpoint(
     loan: LoanCreate,
     db: Session = Depends(get_db),
-    user: User = Depends(require_active_user)
+    user: User = Depends(require_member)
 ):
 
     return create_loan(

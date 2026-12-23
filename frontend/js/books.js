@@ -5,7 +5,7 @@ let categoriesList = [];
 let editingBookId = null;
 
 
-// Create Book Dialog
+// Book Dialog
 
 const bookDialog = document.createElement("dialog");
 
@@ -18,50 +18,32 @@ bookDialog.innerHTML = `
     <form id="bookForm">
 
         <label for="bookTitle">Book title</label>
-
-        <input type="text"
-               id="bookTitle"
-               maxlength="150"
-               required>
+        <input type="text" id="bookTitle"
+               maxlength="150" required>
 
         <label for="bookIsbn">ISBN</label>
-
-        <input type="text"
-               id="bookIsbn"
-               minlength="5"
-               maxlength="20"
-               required>
+        <input type="text" id="bookIsbn"
+               minlength="5" maxlength="20" required>
 
         <div class="book-form-grid">
 
             <div>
-
                 <label for="bookAuthor">Author</label>
-
                 <select id="bookAuthor" required></select>
-
             </div>
 
             <div>
-
                 <label for="bookCategory">Category</label>
-
                 <select id="bookCategory" required></select>
-
             </div>
 
         </div>
 
         <label for="bookCopies">Total copies</label>
-
-        <input type="number"
-               id="bookCopies"
-               min="1"
-               value="1"
-               required>
+        <input type="number" id="bookCopies"
+               min="1" value="1" required>
 
         <label for="bookDescription">Description</label>
-
         <textarea id="bookDescription"></textarea>
 
         <p id="bookMessage"
@@ -70,18 +52,13 @@ bookDialog.innerHTML = `
 
         <div class="form-actions">
 
-            <button type="button"
-                    id="cancelBook"
+            <button type="button" id="cancelBook"
                     class="secondary-btn">
-
                 Cancel
-
             </button>
 
             <button type="submit" class="primary-btn">
-
                 Save Book
-
             </button>
 
         </div>
@@ -93,7 +70,7 @@ bookDialog.innerHTML = `
 document.body.appendChild(bookDialog);
 
 
-// Create Delete Dialog
+// Delete Dialog
 
 const deleteBookDialog = document.createElement("dialog");
 
@@ -114,17 +91,13 @@ deleteBookDialog.innerHTML = `
         <button type="button"
                 id="cancelDeleteBook"
                 class="secondary-btn">
-
             Cancel
-
         </button>
 
         <button type="button"
                 id="confirmDeleteBook"
                 class="delete-btn">
-
             Delete Book
-
         </button>
 
     </div>
@@ -142,7 +115,6 @@ document.getElementById("cancelBook").onclick = function() {
 
 };
 
-
 document.getElementById("cancelDeleteBook").onclick = function() {
 
     deleteBookDialog.close();
@@ -156,6 +128,12 @@ async function loadBooks() {
 
     content.textContent = "Loading...";
 
+    const addButton = document.getElementById("addBookBtn");
+    const searchInput = document.getElementById("bookSearch");
+
+    addButton.disabled = true;
+    searchInput.disabled = true;
+
     try {
 
         const data = await Promise.all([
@@ -166,17 +144,20 @@ async function loadBooks() {
 
         ]);
 
-        booksList = data[0];
+        if (currentPage !== "books") {
 
-        authorsList = data[1];
-
-        categoriesList = data[2];
-
-        if (currentPage === "books") {
-
-            filterBooks();
+            return false;
 
         }
+
+        booksList = data[0];
+        authorsList = data[1];
+        categoriesList = data[2];
+
+        filterBooks();
+
+        addButton.disabled = false;
+        searchInput.disabled = false;
 
         return true;
 
@@ -195,7 +176,7 @@ async function loadBooks() {
 }
 
 
-// Fill Select Options
+// Fill Select
 
 function fillSelect(elementId, data, placeholder) {
 
@@ -206,7 +187,6 @@ function fillSelect(elementId, data, placeholder) {
     const firstOption = document.createElement("option");
 
     firstOption.value = "";
-
     firstOption.textContent = placeholder;
 
     select.appendChild(firstOption);
@@ -216,7 +196,6 @@ function fillSelect(elementId, data, placeholder) {
         const option = document.createElement("option");
 
         option.value = item.id;
-
         option.textContent = item.name;
 
         select.appendChild(option);
@@ -226,7 +205,7 @@ function fillSelect(elementId, data, placeholder) {
 }
 
 
-// Get Author Name
+// Author Name
 
 function getAuthorName(id) {
 
@@ -237,7 +216,7 @@ function getAuthorName(id) {
 }
 
 
-// Get Category Name
+// Category Name
 
 function getCategoryName(id) {
 
@@ -306,15 +285,10 @@ function displayBooks(books) {
         "Author",
         "Category",
         "Total Copies",
-        "Available"
+        "Available",
+        "Actions"
 
     ];
-
-    if (currentUser.role === "admin") {
-
-        columns.push("Actions");
-
-    }
 
     columns.forEach(column => {
 
@@ -337,7 +311,6 @@ function displayBooks(books) {
         const titleCell = row.insertCell();
 
         titleCell.textContent = book.title;
-
         titleCell.className = "book-title";
 
         row.insertCell().textContent = book.isbn;
@@ -367,16 +340,16 @@ function displayBooks(books) {
         statusCell.appendChild(status);
 
 
+        const actionsCell = row.insertCell();
+
+
         // Admin Actions
 
         if (currentUser.role === "admin") {
 
-            const actionsCell = row.insertCell();
-
             const editBtn = document.createElement("button");
 
             editBtn.textContent = "Edit";
-
             editBtn.className = "edit-btn";
 
             editBtn.onclick = () => openBookDialog(book);
@@ -387,12 +360,35 @@ function displayBooks(books) {
             const deleteBtn = document.createElement("button");
 
             deleteBtn.textContent = "Delete";
-
             deleteBtn.className = "delete-btn";
 
             deleteBtn.onclick = () => removeBook(book);
 
             actionsCell.appendChild(deleteBtn);
+
+        } else {
+
+            // Member Actions
+
+            const borrowBtn = document.createElement("button");
+
+            if (book.available_copies > 0) {
+
+                borrowBtn.textContent = "Borrow";
+                borrowBtn.className = "return-btn";
+
+                borrowBtn.onclick = () =>
+                    borrowBookFromList(book);
+
+            } else {
+
+                borrowBtn.textContent = "Unavailable";
+                borrowBtn.className = "secondary-btn";
+                borrowBtn.disabled = true;
+
+            }
+
+            actionsCell.appendChild(borrowBtn);
 
         }
 
@@ -403,7 +399,53 @@ function displayBooks(books) {
 }
 
 
-// Open Add or Edit Book Dialog
+// Borrow Book Directly
+
+async function borrowBookFromList(book) {
+
+    if (book.available_copies <= 0) {
+
+        return;
+
+    }
+
+    const loaded = await loadPage("loans");
+
+    if (!loaded || currentPage !== "loans") {
+
+        return;
+
+    }
+
+    const availableBook = loanBooks.find(
+
+        item => item.id === book.id &&
+                item.available_copies > 0
+
+    );
+
+    if (!availableBook) {
+
+        pageMessage.textContent =
+            "This book is no longer available.";
+
+        return;
+
+    }
+
+    openLoanDialog();
+
+    if (loanDialog.open) {
+
+        document.getElementById("loanBook").value =
+            String(book.id);
+
+    }
+
+}
+
+
+// Open Add or Edit Dialog
 
 function openBookDialog(book = null) {
 
@@ -570,16 +612,21 @@ document.getElementById("bookForm").onsubmit =
             const loaded = await loadBooks();
 
             pageMessage.textContent = loaded
+
                 ? (isEditing
                     ? "Book updated successfully!"
                     : "Book added successfully!")
+
                 : "Book saved, but unable to refresh the table.";
 
         } else {
 
             message.textContent =
+
                 typeof result.detail === "string"
+
                 ? result.detail
+
                 : "Please check the book information";
 
         }
@@ -657,7 +704,9 @@ function removeBook(book) {
                 const loaded = await loadBooks();
 
                 pageMessage.textContent = loaded
+
                     ? "Book deleted successfully!"
+
                     : "Book deleted, but unable to refresh the table.";
 
             } else {
@@ -665,8 +714,11 @@ function removeBook(book) {
                 const result = await response.json();
 
                 message.textContent =
+
                     typeof result.detail === "string"
+
                     ? result.detail
+
                     : "Unable to delete book";
 
             }
@@ -688,15 +740,17 @@ function removeBook(book) {
 
 // Book Buttons
 
-document.getElementById("addBookBtn").onclick = function() {
+document.getElementById("addBookBtn").onclick =
+    function() {
 
-    openBookDialog();
+        openBookDialog();
 
-};
+    };
 
 
-document.getElementById("bookSearch").oninput = function() {
+document.getElementById("bookSearch").oninput =
+    function() {
 
-    filterBooks();
+        filterBooks();
 
-};
+    };

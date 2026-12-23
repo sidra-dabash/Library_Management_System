@@ -6,7 +6,7 @@ editDialog.className = "user-dialog";
 
 editDialog.innerHTML = `
 
-    <h2>Edit User</h2>
+    <h2 id="editUserTitle">Edit User</h2>
 
     <form id="editUserForm">
 
@@ -43,15 +43,11 @@ editDialog.innerHTML = `
             <button type="button"
                     id="cancelEdit"
                     class="secondary-btn">
-
                 Cancel
-
             </button>
 
             <button type="submit" class="primary-btn">
-
                 Save Changes
-
             </button>
 
         </div>
@@ -84,17 +80,13 @@ deleteDialog.innerHTML = `
         <button type="button"
                 id="cancelDelete"
                 class="secondary-btn">
-
             Cancel
-
         </button>
 
         <button type="button"
                 id="confirmDelete"
                 class="delete-btn">
-
             Delete User
-
         </button>
 
     </div>
@@ -111,7 +103,6 @@ document.getElementById("cancelEdit").onclick = function() {
     editDialog.close();
 
 };
-
 
 document.getElementById("cancelDelete").onclick = function() {
 
@@ -138,23 +129,33 @@ function addUserActions(table, users) {
 
         const cell = row.insertCell();
 
+        const isAdmin = currentUser.role === "admin";
+
+        const isOwner = currentUser.id === user.id;
+
 
         // Edit Button
 
-        const editBtn = document.createElement("button");
+        if (isAdmin || isOwner) {
 
-        editBtn.textContent = "Edit";
+            const editBtn = document.createElement("button");
 
-        editBtn.className = "edit-btn";
+            editBtn.textContent = isAdmin
+                ? "Edit"
+                : "Edit Profile";
 
-        editBtn.onclick = () => editUser(user);
+            editBtn.className = "edit-btn";
 
-        cell.appendChild(editBtn);
+            editBtn.onclick = () => editUser(user);
+
+            cell.appendChild(editBtn);
+
+        }
 
 
-        // Delete Button
+        // Delete Button - Admin Only
 
-        if (user.role !== "admin") {
+        if (isAdmin && user.role !== "admin") {
 
             const deleteBtn = document.createElement("button");
 
@@ -177,11 +178,20 @@ function addUserActions(table, users) {
 
 function editUser(user) {
 
-    if (currentUser?.role !== "admin") {
+    const isAdmin = currentUser.role === "admin";
+
+    const isOwner = currentUser.id === user.id;
+
+    if (!isAdmin && !isOwner) {
 
         return;
 
     }
+
+
+    document.getElementById("editUserTitle").textContent =
+        isAdmin ? "Edit User" : "Edit My Profile";
+
 
     document.getElementById("editFullName").value =
         user.full_name;
@@ -191,6 +201,7 @@ function editUser(user) {
 
     document.getElementById("editEmail").value =
         user.email;
+
 
     const message =
         document.getElementById("editMessage");
@@ -211,15 +222,21 @@ function editUser(user) {
         const data = {
 
             full_name:
-                document.getElementById("editFullName").value.trim(),
+                document.getElementById("editFullName")
+                    .value.trim(),
 
             username:
-                document.getElementById("editUsername").value.trim(),
+                document.getElementById("editUsername")
+                    .value.trim(),
 
             email:
-                document.getElementById("editEmail").value.trim()
+                document.getElementById("editEmail")
+                    .value.trim()
 
         };
+
+        const usernameChanged =
+            isOwner && data.username !== currentUser.username;
 
         submitButton.disabled = true;
 
@@ -245,6 +262,7 @@ function editUser(user) {
 
             });
 
+
             if (response.status === 401) {
 
                 logout();
@@ -253,24 +271,67 @@ function editUser(user) {
 
             }
 
+
             const result = await response.json();
+
 
             if (response.ok) {
 
                 editDialog.close();
 
+
+                // Login again if username changed
+
+                if (usernameChanged) {
+
+                    logout();
+
+                    return;
+
+                }
+
+
+                // Update Current User Information
+
+                if (isOwner) {
+
+                    currentUser = result;
+
+                    document.getElementById("currentUser")
+                        .textContent =
+
+                        currentUser.username + " | " +
+                        currentUser.role.toUpperCase();
+
+                    document.getElementById("welcome")
+                        .textContent =
+
+                        "Welcome back, " +
+                        currentUser.full_name;
+
+                }
+
+
                 const loaded = await loadPage("users");
 
                 pageMessage.textContent = loaded
-                    ? "User updated successfully!"
-                    : "User updated, but unable to refresh the table.";
+
+                    ? (isOwner
+                        ? "Profile updated successfully!"
+                        : "User updated successfully!")
+
+                    : "Changes saved, but unable to refresh the table.";
+
 
             } else {
 
                 message.textContent =
+
                     typeof result.detail === "string"
+
                     ? result.detail
-                    : "Check the entered information";
+
+                    : "Please check the entered information";
 
             }
 
@@ -301,9 +362,11 @@ function deleteUser(user) {
     }
 
     document.getElementById("deleteText").textContent =
+
         "Are you sure you want to delete " +
         user.username +
         "? This action cannot be undone.";
+
 
     const message =
         document.getElementById("deleteMessage");
@@ -331,10 +394,13 @@ function deleteUser(user) {
                 method: "DELETE",
 
                 headers: {
+
                     "Authorization": "Bearer " + token
+
                 }
 
             });
+
 
             if (response.status === 401) {
 
@@ -344,6 +410,7 @@ function deleteUser(user) {
 
             }
 
+
             if (response.ok) {
 
                 deleteDialog.close();
@@ -351,7 +418,9 @@ function deleteUser(user) {
                 const loaded = await loadPage("users");
 
                 pageMessage.textContent = loaded
+
                     ? "User deleted successfully!"
+
                     : "User deleted, but unable to refresh the table.";
 
             } else {
@@ -359,8 +428,11 @@ function deleteUser(user) {
                 const result = await response.json();
 
                 message.textContent =
+
                     typeof result.detail === "string"
+
                     ? result.detail
+
                     : "Unable to delete user";
 
             }

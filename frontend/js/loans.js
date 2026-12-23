@@ -1,9 +1,7 @@
+
 let loansList = [];
-
 let loanBooks = [];
-
 let loanUsers = [];
-
 let editingLoanId = null;
 
 
@@ -42,17 +40,13 @@ loanDialog.innerHTML = `
             <button type="button"
                     id="cancelLoan"
                     class="secondary-btn">
-
                 Cancel
-
             </button>
 
             <button type="submit"
                     class="primary-btn"
                     id="saveLoanBtn">
-
                 Borrow Book
-
             </button>
 
         </div>
@@ -86,17 +80,13 @@ loanConfirmDialog.innerHTML = `
         <button type="button"
                 id="cancelLoanConfirm"
                 class="secondary-btn">
-
             Cancel
-
         </button>
 
         <button type="button"
                 id="confirmLoanAction"
                 class="primary-btn">
-
             Confirm
-
         </button>
 
     </div>
@@ -113,7 +103,6 @@ document.getElementById("cancelLoan").onclick = function() {
     loanDialog.close();
 
 };
-
 
 document.getElementById("cancelLoanConfirm").onclick = function() {
 
@@ -150,6 +139,13 @@ function getLocalDate(days = 0) {
 async function loadLoans() {
 
     content.textContent = "Loading...";
+
+
+    // Borrow Button - Member Only
+
+    document.getElementById("borrowBookBtn").hidden =
+        currentUser.role !== "member";
+
 
     try {
 
@@ -307,19 +303,12 @@ function displayLoans(loans) {
     const columns = [
 
         "ID",
-
         "User",
-
         "Book",
-
         "Loan Date",
-
         "Due Date",
-
         "Return Date",
-
         "Status",
-
         "Actions"
 
     ];
@@ -333,7 +322,6 @@ function displayLoans(loans) {
         header.appendChild(th);
 
     });
-
 
     const body = table.createTBody();
 
@@ -387,7 +375,12 @@ function displayLoans(loans) {
 
         const actions = row.insertCell();
 
-        if (loan.status === "borrowed") {
+
+        // Return Book - Owner or Admin
+
+        if (loan.status === "borrowed" &&
+            (currentUser.role === "admin" ||
+             loan.user_id === currentUser.id)) {
 
             const returnBtn =
                 document.createElement("button");
@@ -455,6 +448,28 @@ function displayLoans(loans) {
 
 function openLoanDialog(loan = null) {
 
+    if (!currentUser) {
+
+        return;
+
+    }
+
+
+    // Check Permissions
+
+    if (loan && currentUser.role !== "admin") {
+
+        return;
+
+    }
+
+    if (!loan && currentUser.role !== "member") {
+
+        return;
+
+    }
+
+
     const form = document.getElementById("loanForm");
 
     const bookSelect =
@@ -476,15 +491,9 @@ function openLoanDialog(loan = null) {
     dueDate.min = getLocalDate(1);
 
 
-    // Edit Due Date
+    // Edit Due Date - Admin Only
 
     if (loan) {
-
-        if (currentUser.role !== "admin") {
-
-            return;
-
-        }
 
         editingLoanId = loan.id;
 
@@ -502,7 +511,8 @@ function openLoanDialog(loan = null) {
 
     } else {
 
-        // Borrow New Book
+
+        // Borrow New Book - Member Only
 
         editingLoanId = null;
 
@@ -518,9 +528,10 @@ function openLoanDialog(loan = null) {
         document.getElementById("saveLoanBtn")
             .textContent = "Borrow Book";
 
-
         const availableBooks = loanBooks.filter(
+
             book => book.available_copies > 0
+
         );
 
         if (availableBooks.length === 0) {
@@ -532,7 +543,6 @@ function openLoanDialog(loan = null) {
 
         }
 
-
         const firstOption =
             document.createElement("option");
 
@@ -542,7 +552,6 @@ function openLoanDialog(loan = null) {
 
         bookSelect.appendChild(firstOption);
 
-
         availableBooks.forEach(book => {
 
             const option =
@@ -551,17 +560,13 @@ function openLoanDialog(loan = null) {
             option.value = book.id;
 
             option.textContent =
-
                 book.title + " (" +
-
                 book.available_copies +
-
                 " available)";
 
             bookSelect.appendChild(option);
 
         });
-
 
         dueDate.value = getLocalDate(14);
 
@@ -581,9 +586,7 @@ async function sendLoanRequest(url, method, data = null) {
         method: method,
 
         headers: {
-
             "Authorization": "Bearer " + token
-
         }
 
     };
@@ -614,9 +617,7 @@ async function sendLoanRequest(url, method, data = null) {
         throw new Error(
 
             typeof result.detail === "string"
-
             ? result.detail
-
             : "Unable to complete the operation"
 
         );
@@ -650,9 +651,12 @@ document.getElementById("loanForm").onsubmit =
 
     try {
 
+
+        // Update Loan - Admin Only
+
         if (isEditing) {
 
-            if (currentUser.role !== "admin") {
+            if (currentUser?.role !== "admin") {
 
                 throw new Error("Access denied");
 
@@ -661,7 +665,6 @@ document.getElementById("loanForm").onsubmit =
             await sendLoanRequest(
 
                 "/loans/" + editingLoanId +
-
                 "?new_due_date=" + encodeURIComponent(dueDate),
 
                 "PUT"
@@ -670,10 +673,21 @@ document.getElementById("loanForm").onsubmit =
 
         } else {
 
+
+            // Borrow Book - Member Only
+
+            if (currentUser?.role !== "member") {
+
+                throw new Error("Only members can borrow books");
+
+            }
+
             const data = {
 
                 book_id: Number(
+
                     document.getElementById("loanBook").value
+
                 ),
 
                 due_date: dueDate
@@ -719,6 +733,12 @@ document.getElementById("loanForm").onsubmit =
 
 function confirmLoanAction(loan, action) {
 
+    if (!currentUser) {
+
+        return;
+
+    }
+
     const title =
         document.getElementById("loanConfirmTitle");
 
@@ -733,7 +753,27 @@ function confirmLoanAction(loan, action) {
 
     const isReturn = action === "return";
 
+    if (!isReturn && action !== "delete") {
+
+        return;
+
+    }
+
+
+    // Delete - Admin Only
+
     if (!isReturn && currentUser.role !== "admin") {
+
+        return;
+
+    }
+
+
+    // Return - Owner or Admin
+
+    if (isReturn &&
+        currentUser.role !== "admin" &&
+        loan.user_id !== currentUser.id) {
 
         return;
 
@@ -757,7 +797,6 @@ function confirmLoanAction(loan, action) {
     message.textContent = "";
 
     loanConfirmDialog.showModal();
-
 
     button.onclick = async function() {
 
@@ -797,9 +836,7 @@ function confirmLoanAction(loan, action) {
             pageMessage.textContent = loaded
 
                 ? (isReturn
-
                     ? "Book returned successfully!"
-
                     : "Loan deleted successfully!")
 
                 : "Operation completed, but unable to refresh the table.";
@@ -819,15 +856,23 @@ function confirmLoanAction(loan, action) {
 }
 
 
-// Loan Buttons
+// Borrow Button - Member Only
 
 document.getElementById("borrowBookBtn").onclick =
     function() {
+
+        if (currentUser?.role !== "member") {
+
+            return;
+
+        }
 
         openLoanDialog();
 
     };
 
+
+// Search Button
 
 document.getElementById("loanSearch").oninput =
     function() {

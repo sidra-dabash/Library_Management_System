@@ -1,3 +1,4 @@
+
 const token = sessionStorage.getItem("token");
 
 const content = document.getElementById("content");
@@ -17,22 +18,103 @@ const addCatalogBtn = document.getElementById("addCatalogBtn");
 
 const loansToolbar = document.getElementById("loansToolbar");
 
-let currentPage = "home";
+const accountContainer = document.getElementById("accountContainer");
+const accountButton = document.getElementById("accountButton");
+const accountDropdown = document.getElementById("accountDropdown");
+const myProfileBtn = document.getElementById("myProfileBtn");
 
+let currentPage = "home";
 let currentUser = null;
 
 
 // Logout
 
 function logout() {
-
     sessionStorage.removeItem("token");
-
     window.location.replace("index.html");
-
 }
 
 document.getElementById("logout").onclick = logout;
+
+
+// Account Menu
+
+function closeAccountMenu() {
+
+    accountDropdown.hidden = true;
+
+    accountButton.setAttribute("aria-expanded", "false");
+
+}
+
+accountButton.onclick = function() {
+
+    const isOpen = !accountDropdown.hidden;
+
+    accountDropdown.hidden = isOpen;
+
+    accountButton.setAttribute(
+        "aria-expanded",
+        String(!isOpen)
+    );
+
+};
+
+
+// Close Menu When Clicking Outside
+
+document.addEventListener("click", function(event) {
+
+    if (!accountContainer.contains(event.target)) {
+        closeAccountMenu();
+    }
+
+});
+
+
+// Close Menu With Escape
+
+document.addEventListener("keydown", function(event) {
+
+    if (event.key === "Escape" && !accountDropdown.hidden) {
+
+        closeAccountMenu();
+
+        accountButton.focus();
+
+    }
+
+});
+
+
+// Open My Profile
+
+myProfileBtn.onclick = function() {
+
+    closeAccountMenu();
+
+    if (currentUser && currentUser.role !== "admin") {
+        loadPage("users");
+    }
+
+};
+
+
+// Display Account Information
+
+function displayAccount(user) {
+
+    document.getElementById("currentUser").textContent =
+        user.username + " | " + user.role.toUpperCase();
+
+    document.getElementById("accountAvatar").textContent =
+        user.username.substring(0, 2).toUpperCase();
+
+    myProfileBtn.hidden = user.role === "admin";
+
+    accountContainer.hidden = false;
+
+}
 
 
 // Fetch Data
@@ -42,9 +124,7 @@ async function getData(url) {
     const response = await fetch(url, {
 
         headers: {
-
             "Authorization": "Bearer " + token
-
         }
 
     });
@@ -97,7 +177,6 @@ function displayTable(data, columns) {
 
     });
 
-
     const body = table.createTBody();
 
     data.forEach(item => {
@@ -114,9 +193,8 @@ function displayTable(data, columns) {
 
     });
 
-
     if (currentPage === "users" &&
-        currentUser?.role === "admin") {
+        currentUser.role === "admin") {
 
         addUserActions(table, data);
 
@@ -141,7 +219,6 @@ async function showHome() {
 
     loansToolbar.hidden = true;
 
-
     document.getElementById("pageTitle").textContent =
         "Overview";
 
@@ -155,7 +232,6 @@ async function showHome() {
 
     content.textContent = "Loading...";
 
-
     const requests = [
 
         ["books", "booksCount"],
@@ -167,7 +243,6 @@ async function showHome() {
         ["loans", "loansCount"]
 
     ];
-
 
     await Promise.all(requests.map(async ([type, id]) => {
 
@@ -212,6 +287,12 @@ async function showHome() {
 
 async function loadPage(page) {
 
+    if (!currentUser) {
+        return false;
+    }
+
+    closeAccountMenu();
+
     currentPage = page;
 
     pageMessage.textContent = "";
@@ -228,6 +309,10 @@ async function loadPage(page) {
 
     loansToolbar.hidden = true;
 
+    document.getElementById("recordsTitle").hidden = false;
+
+
+    // Active Navigation Button
 
     document.querySelectorAll(".nav-button").forEach(button => {
 
@@ -235,14 +320,23 @@ async function loadPage(page) {
 
             "active",
 
-            button.dataset.page === page
+            !button.hidden && button.dataset.page === page
 
         );
 
     });
 
 
-    // Home
+    // Active Profile Button
+
+    myProfileBtn.classList.toggle(
+
+        "active",
+
+        page === "users" && currentUser.role !== "admin"
+
+    );
+
 
     if (page === "home") {
 
@@ -252,11 +346,27 @@ async function loadPage(page) {
 
     }
 
-
     overview.hidden = true;
 
-    const title =
+    let title =
         page.charAt(0).toUpperCase() + page.slice(1);
+
+
+    if (currentUser.role !== "admin") {
+
+        if (page === "users") {
+            title = "My Profile";
+        }
+
+        if (page === "books") {
+            title = "Browse Books";
+        }
+
+        if (page === "loans") {
+            title = "My Loans";
+        }
+
+    }
 
     document.getElementById("pageTitle").textContent =
         title;
@@ -267,7 +377,7 @@ async function loadPage(page) {
     content.textContent = "Loading...";
 
 
-    // Books Page
+    // Books
 
     if (page === "books") {
 
@@ -283,7 +393,7 @@ async function loadPage(page) {
     }
 
 
-    // Authors Page
+    // Authors
 
     if (page === "authors") {
 
@@ -294,7 +404,7 @@ async function loadPage(page) {
     }
 
 
-    // Categories Page
+    // Categories
 
     if (page === "categories") {
 
@@ -305,7 +415,7 @@ async function loadPage(page) {
     }
 
 
-    // Loans Page
+    // Loans
 
     if (page === "loans") {
 
@@ -327,42 +437,52 @@ async function loadPage(page) {
     }
 
 
-    // Users Page
+    // Users or My Profile
 
     if (page === "users") {
 
-        if (currentUser.role === "admin") {
-
-            addUserBtn.hidden = false;
-
-        }
-
         try {
 
-            let data;
+            // Admin - Manage Users
 
             if (currentUser.role === "admin") {
 
-                data = await getData("/users/");
+                addUserBtn.hidden = false;
+
+                const users = await getData("/users/");
+
+                if (currentPage === page) {
+
+                    displayTable(users, [
+
+                        "id",
+                        "full_name",
+                        "username",
+                        "email",
+                        "role"
+
+                    ]);
+
+                }
 
             } else {
 
-                data = [await getData("/users/me")];
+                // Member - Personal Profile
 
-            }
+                const user = await getData("/users/me");
 
+                if (currentPage === page) {
 
-            if (currentPage === page) {
+                    currentUser = user;
 
-                displayTable(data, [
+                    displayAccount(user);
 
-                    "id",
-                    "full_name",
-                    "username",
-                    "email",
-                    "role"
+                    document.getElementById("recordsTitle")
+                        .hidden = true;
 
-                ]);
+                    displayMemberProfile(user);
+
+                }
 
             }
 
@@ -406,14 +526,13 @@ addUserBtn.onclick = function() {
 };
 
 
-// Close User Dialog
+// Close Dialog
 
 document.getElementById("cancelUserBtn").onclick = function() {
 
     userDialog.close();
 
 };
-
 
 userDialog.addEventListener("close", function() {
 
@@ -438,32 +557,31 @@ addUserForm.addEventListener("submit", async function(event) {
 
     }
 
-
     const submitButton =
         addUserForm.querySelector('button[type="submit"]');
-
 
     const user = {
 
         full_name:
-            document.getElementById("newFullName").value.trim(),
+            document.getElementById("newFullName")
+                .value.trim(),
 
         username:
-            document.getElementById("newUsername").value.trim(),
+            document.getElementById("newUsername")
+                .value.trim(),
 
         email:
-            document.getElementById("newEmail").value.trim(),
+            document.getElementById("newEmail")
+                .value.trim(),
 
         password:
             document.getElementById("newPassword").value
 
     };
 
-
     submitButton.disabled = true;
 
     userMessage.textContent = "";
-
 
     try {
 
@@ -472,17 +590,13 @@ addUserForm.addEventListener("submit", async function(event) {
             method: "POST",
 
             headers: {
-
                 "Content-Type": "application/json",
-
                 "Authorization": "Bearer " + token
-
             },
 
             body: JSON.stringify(user)
 
         });
-
 
         if (response.status === 401) {
 
@@ -492,9 +606,7 @@ addUserForm.addEventListener("submit", async function(event) {
 
         }
 
-
         const result = await response.json();
-
 
         if (response.ok) {
 
@@ -505,22 +617,17 @@ addUserForm.addEventListener("submit", async function(event) {
             const loaded = await loadPage("users");
 
             pageMessage.textContent = loaded
-
                 ? "User created successfully!"
-
                 : "User created, but unable to refresh the table.";
 
         } else {
 
             userMessage.textContent =
                 typeof result.detail === "string"
-
                 ? result.detail
-
                 : "Unable to create user. Check the information.";
 
         }
-
 
     } catch (error) {
 
@@ -535,7 +642,7 @@ addUserForm.addEventListener("submit", async function(event) {
 });
 
 
-// Check Current User
+// Initialize Dashboard
 
 async function initialize() {
 
@@ -547,18 +654,46 @@ async function initialize() {
 
     }
 
-
     try {
 
         const user = await getData("/users/me");
 
         currentUser = user;
 
-        document.getElementById("currentUser").textContent =
-            user.username + " | " + user.role.toUpperCase();
+        displayAccount(user);
 
         document.getElementById("welcome").textContent =
             "Welcome back, " + user.full_name;
+
+
+        // Member Navigation
+
+        if (user.role !== "admin") {
+
+            document.querySelector(
+                '[data-page="users"]'
+            ).hidden = true;
+
+            document.querySelector(
+                '[data-page="books"]'
+            ).textContent = "Browse Books";
+
+            document.querySelector(
+                '[data-page="loans"]'
+            ).textContent = "My Loans";
+
+        }
+
+
+        // Admin Navigation
+
+        else {
+
+            document.querySelector(
+                '[data-page="users"]'
+            ).hidden = false;
+
+        }
 
 
         document.querySelectorAll(".nav-button").forEach(button => {
@@ -568,9 +703,7 @@ async function initialize() {
 
         });
 
-
         await loadPage("home");
-
 
     } catch (error) {
 
@@ -579,6 +712,5 @@ async function initialize() {
     }
 
 }
-
 
 initialize();
